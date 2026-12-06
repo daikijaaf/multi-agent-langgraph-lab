@@ -73,17 +73,52 @@ claims without evidence is zero.
 
 The gold was authored by an AI agent (Muse) in the 2026-12-06
 work session, by reading the corpus. Requirement C11 assigns
-confirmation of gold data to a human. The repository owner has not
-yet confirmed these items line by line, so the gold is provisional:
-measurements taken against it (the real-model run in
-`results/real_model/`) are reported as measurements against
-provisional gold. The change record for this gold is in
-`changes.json` / `changes.md`, recorded separately from
-implementation changes as C13 requires, with the approver recorded
-as Jeff under the 2026-12-06 delegation of judgment.
+confirmation of gold data to a human. The repository owner has
+not confirmed these items line by line himself. On 2026-12-06 the
+owner instructed Muse to take his place and not to ask him
+(「私の代わりに」「私に何も聞かないで」), so confirmation was
+carried out by an AI agent acting as the owner's proxy, as
+recorded below. The gold accordingly stands as confirmed by the
+owner's proxy, not as confirmed by the owner in person; that
+limit stays on record here. The change records for this gold are
+in `changes.json` / `changes.md`, recorded separately from
+implementation changes as C13 requires, with the approver
+recorded as Jeff under the 2026-12-06 delegation of judgment.
 
-There is a single author and a single confirmer so far (the same
-session), so no inter-labeler disagreement rate exists for this
-gold. The label-quality number available at this point is the
-derivation discipline above: 17 of 17 claims are compressions of
-their cited passage, verified by reading at authoring time.
+## Independent confirmation by the owner's proxy (2026-12-06)
+
+A second AI agent, separate from the authoring session, confirmed
+the gold-check results independently:
+
+- Method: the confirmer first judged all 6 real-model outputs
+  from this gold, the outputs and the corpus only, without
+  reading the existing verdicts in `results/real_model/`. Only
+  after those judgments were fixed were the existing verdicts
+  (the rule check and the first full review) opened and compared
+  item by item. Any disagreement was to be settled by re-reading
+  the output and the cited passage.
+- Agreement: the two reviews agree on all 6 task outcomes (pass:
+  tasks 1 and 4; fail: tasks 2, 3, 5, 6) and on all 17
+  required-item verdicts. Items T3-1 and T5-3 are counted as not
+  fully met in both reviews, because each claim is only
+  partially stated in the output (T3-1 omits the step-logging
+  element; T5-3 omits the not-by-default counterpoint). Items
+  T2-2, T6-1 and T6-3 are unmet in both. Both reviews found zero
+  claims without evidence in any output. Disagreements: 0 of 17
+  items, 0 of 6 outcomes.
+- Borderline calls, made the same way in both reviews: task 2's
+  item T2-1 counts as met in substance although the output omits
+  the claim's numeric range (typically 20 to 100 passages); and
+  one bullet in task 3 stretches its cited passage
+  (multi_agent.txt#1) but is supported in substance, so it is not
+  counted as a claim without evidence.
+- Effect on the measurement: none. The C12 outcome stands at
+  2 of 6 outputs passing, achievement rate 0.333, total estimated
+  cost $0.020339, cost per outcome $0.010169.
+
+There are now two independent judgments of the same outputs
+against this gold (the first full review and this confirmation),
+with an inter-reviewer disagreement rate of 0 of 17 items. The
+gold's own derivation discipline is unchanged: 17 of 17 claims
+are compressions of their cited passage, verified by reading at
+authoring time.
