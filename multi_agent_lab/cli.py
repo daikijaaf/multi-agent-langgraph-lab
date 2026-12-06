@@ -5,6 +5,7 @@ Usage:
                                   [--fail-mode once|always]
                                   [--criteria "a,b,c"]
     python -m multi_agent_lab evaluate
+    python -m multi_agent_lab docs        regenerate docs/generated/ only
 
 --fail-worker NAME            inject a failure into worker NAME on its
                               first attempt (the retry then succeeds)
@@ -66,9 +67,44 @@ def cmd_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def _regenerate_docs() -> list:
+    """Regenerate docs/generated/ via the stdlib-only generate_docs.py.
+
+    Loaded by file path (it lives at the project root, outside the package)
+    and guarded: a documentation failure must never break evaluation.
+    """
+    import importlib.util
+
+    root = Path(__file__).resolve().parent.parent
+    spec = importlib.util.spec_from_file_location(
+        "generate_docs", root / "generate_docs.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.generate_all()
+
+
+def cmd_docs(args: argparse.Namespace) -> int:
+    try:
+        written = _regenerate_docs()
+    except Exception as exc:  # noqa: BLE001 - reported, not hidden
+        print(f"error: documentation generation failed: {exc}", file=sys.stderr)
+        return 1
+    for path in written:
+        print(f"wrote {path}")
+    return 0
+
+
 def cmd_evaluate(args: argparse.Namespace) -> int:
     results = run_evaluation(checkpoint_path=CHECKPOINT_PATH)
     md_path, json_path = write_results(results, RESULTS_DIR)
+    # Auto-generate the documentation set from the fresh results. Lazy and
+    # guarded (NFR-04): doc failure warns, it never breaks evaluation.
+    try:
+        written = _regenerate_docs()
+        print(f"Regenerated documentation set: {len(written)} files in docs/generated/")
+    except Exception as exc:  # noqa: BLE001 - docs must not break evaluate
+        print(f"warning: documentation generation failed: {exc}", file=sys.stderr)
     s = results["summary"]
     print("=== Comparison (neutral scorer, 6 tasks) ===")
     for mode in ("multi_agent", "single_agent"):
@@ -95,6 +131,9 @@ def main(argv: list[str] | None = None) -> int:
 
     p_eval = sub.add_parser("evaluate", help="run the 6-task comparison")
     p_eval.set_defaults(func=cmd_evaluate)
+
+    p_docs = sub.add_parser("docs", help="regenerate docs/generated/ only")
+    p_docs.set_defaults(func=cmd_docs)
 
     args = parser.parse_args(argv)
     if args.command == "run" and args.fail_mode:
