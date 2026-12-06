@@ -20,6 +20,7 @@ python -m multi_agent_lab evaluate
 | `failure_run_log.txt` | Full console output of the second command, with the Critique worker made to fail on every attempt | Critique ran in degraded mode after 2 failures; Judge score 7/9 and the report names what is missing |
 | `comparison.md` | Human readable output of `evaluate`: the pipeline against a single-agent baseline on 6 tasks | Multi-agent mean score 10.0 of 10 at 5.0 call equivalents per task; single agent 8.83 of 10 at 1.0. A structural comparison of two templates: the single-agent baseline's premise check is a single fixed line in its code, so most of the gap is decided by construction, not measured |
 | `comparison.json` | The same comparison in machine readable form, per task | Same figures as `comparison.md` |
+| `real_model/summary.md` | The opt-in real-model run (`evaluate-real`): the same 6 tasks answered by claude-haiku-4-5 and checked against the required-items gold in `gold/` | 2 of 6 outputs pass gold checking (rule check alone: 4 of 6); total estimated cost $0.020339; cost per outcome $0.010169. Kept separate from the structural comparison above (M2) |
 
 ## Headline results
 
