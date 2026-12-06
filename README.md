@@ -126,6 +126,46 @@ pipeline can be inspected without running anything:
 
 ## Comparison results (reproducible; a structural comparison of two templates)
 
+Results are reported in three layers. Layer 1 is the outcome: what
+the system is for. Layer 2 is the material for cost per outcome.
+Layer 3 is the breakdown of intermediate metrics. The outcome
+definition follows the common form used across these projects (unit
+name, how one unit is counted, pass condition, who judges,
+denominator, exclusions, prerequisite work, current value).
+
+### Layer 1: outcome
+
+Outcome unit: an output that passes gold checking.
+
+| Item | Content |
+| --- | --- |
+| Unit name | Output that passes gold checking |
+| How one unit is counted | One task output counts when it meets every required item in that task's gold set (claim and evidence paragraph pairs) and contains no claim without evidence |
+| Pass condition | All required items met, and zero claims without evidence |
+| Who judges | Rule-based citation checking plus full human review of every output. Neither is in place yet. The current scorers (the pipeline Judge and the neutral scorer in `evaluate.py`) check form only: citations present, sections present, challenges counted. They do not check content against a gold set |
+| Denominator | The 6 evaluation tasks |
+| Excluded from the count | None; all 6 tasks are in scope. The outcome count itself is not yet measured |
+| Prerequisite work | Build the per-task gold sets (required claim and evidence pairs) through the labeling flow (pre-label, human confirmation, disagreement record), and add the gold-checking evaluation alongside the form scoring |
+| Current value | Not measured. No gold set exists for these tasks yet, so no output has been counted as an outcome |
+
+### Layer 2: material for cost per outcome
+
+Cost per outcome cannot be computed while the outcome count is not
+measured. The call counts below are kept as the material for it:
+once outcomes are counted, calls per passed output is the total
+calls over all tasks (failures and retries included) divided by the
+number of outputs that pass gold checking.
+
+Calls are counted in model-call equivalents: planner, worker
+attempts, and Judge passes for the pipeline; 1 for the baseline.
+
+| Mode | Mean call equivalents per task | Total calls (6 tasks) |
+|---|---|---|
+| Multi-agent pipeline | 5.0 | 30 |
+| Single agent | 1.0 | 6 |
+
+### Layer 3: breakdown (intermediate metrics)
+
 The numbers below reproduce exactly on every run, and they are a
 structural comparison of two templates, not a measurement of the
 effect of role separation. One side is the deliberation pipeline. The
@@ -138,16 +178,17 @@ two templates are built, before anything runs. Read the table as
 "what these two constructions score against each other", not as
 evidence that splitting roles improves research quality.
 
-Scored by a neutral scorer in `evaluate.py`, separate from the
-pipeline's own Judge, on a 10-point rubric covering completeness,
-citations, criteria coverage, premise check, and structure. Cost is
-counted in model-call equivalents: planner, worker attempts, and Judge
-passes for the pipeline; 1 for the baseline.
+Two intermediate metrics are reported. Run completion rate is the
+share of tasks whose run finished end to end. Structure check is a
+10-point form rubric (completeness, citations, criteria coverage,
+premise check, structure) scored by a neutral scorer in
+`evaluate.py`, separate from the pipeline's own Judge. It checks the
+shape of the output, not whether the content is right.
 
-| Mode | Completion rate | Mean rubric score (of 10) | Mean call equivalents | Total calls |
-|---|---|---|---|---|
-| Multi-agent pipeline | 1.0 (6 of 6) | 10.0 | 5.0 | 30 |
-| Single agent | 1.0 (6 of 6) | 8.83 | 1.0 | 6 |
+| Mode | Run completion rate | Structure check (mean, of 10) |
+|---|---|---|
+| Multi-agent pipeline | 1.0 (6 of 6) | 10.0 |
+| Single agent | 1.0 (6 of 6) | 8.83 |
 
 Honest reading of these numbers:
 
