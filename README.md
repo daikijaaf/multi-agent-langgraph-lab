@@ -107,6 +107,32 @@ task; its premise check is a single fixed line, which matters for how
 the comparison should be read, see the comparison section below), and
 writes `results/comparison.md` and `results/comparison.json`.
 
+## Real-model path (opt-in)
+
+```
+.venv/bin/python -m multi_agent_lab evaluate-real
+```
+
+This is the C1 real-model route, and the only command in this
+repository that makes network calls. It runs only when invoked
+explicitly; the default path above never calls a model. For each of
+the same 6 tasks, a real model (claude-haiku-4-5, through the
+registered Anthropic connector helper, which handles the credential)
+answers from the passages the lab's own retriever selects, under a
+prompt that requires one claim per bullet with its evidence citation,
+and a second model call judges the answer's coverage, grounding and
+form. The prompts are in `prompts/real_model/`.
+
+The answers are then checked against the required-items gold in
+`gold/required_items.json` (claim and evidence passage pairs, built
+as described in `gold/GOLD.md`): a rule-based citation check, plus a
+full review of every output by the confirmer. That gold check, not
+the form scoring below, is the outcome measurement in layer 1. The
+2026-12-06 run is recorded in full (prompts, outputs, token usage,
+estimated cost, per-item results, the review) in
+`results/real_model/`, and is reported separately from the
+structural comparison, as M2 requires.
+
 ## Sample output
 
 Real output from runs on 2026-12-06 is staged in `results/`, so the
@@ -142,19 +168,36 @@ Outcome unit: an output that passes gold checking.
 | Unit name | Output that passes gold checking |
 | How one unit is counted | One task output counts when it meets every required item in that task's gold set (claim and evidence paragraph pairs) and contains no claim without evidence |
 | Pass condition | All required items met, and zero claims without evidence |
-| Who judges | Rule-based citation checking plus full human review of every output. Neither is in place yet. The current scorers (the pipeline Judge and the neutral scorer in `evaluate.py`) check form only: citations present, sections present, challenges counted. They do not check content against a gold set |
+| Who judges | Rule-based citation checking against the gold in `gold/required_items.json`, plus a full review of every output by the confirmer. The pipeline Judge and the neutral scorer in `evaluate.py` still check form only, and stay in layer 3 |
 | Denominator | The 6 evaluation tasks |
-| Excluded from the count | None; all 6 tasks are in scope. The outcome count itself is not yet measured |
-| Prerequisite work | Build the per-task gold sets (required claim and evidence pairs) through the labeling flow (pre-label, human confirmation, disagreement record), and add the gold-checking evaluation alongside the form scoring |
-| Current value | Not measured. No gold set exists for these tasks yet, so no output has been counted as an outcome |
+| Excluded from the count | None; all 6 tasks are in scope |
+| Prerequisite work | Done on 2026-12-06: the per-task gold sets were built and confirmed by the owner's proxy (see below), and the gold-checking evaluation was added as the opt-in real-model path (`evaluate-real`) |
+| Current value | Measured on 2026-12-06 against the gold: 2 of 6 outputs pass gold checking (achievement rate 0.333). The rule-based citation check alone passes 4 of 6; the confirmer's full review downgraded 2 outputs whose required items were only partially stated. An independent second review, acting as the owner's proxy, re-judged all 6 outputs blind and agreed with every verdict, so the value is unchanged. Per-task records and both reviews are in `results/real_model/`. With only 6 tasks this rate is descriptive, not a basis for comparing approaches: a single task moves it by about 17 points |
+
+About the gold's confirmation: the gold was authored by an AI
+agent from the corpus (method in `gold/GOLD.md`). The repository
+owner has not reviewed it line by line himself; on 2026-12-06 he
+instructed Muse to confirm it on his behalf and not to ask him.
+An independent second review then re-judged the gold-check results
+blind (gold, outputs and corpus only, existing verdicts opened
+afterwards) and agreed on all 6 task outcomes and all 17 item
+verdicts, with zero disagreements. The gold therefore stands as
+confirmed by the owner's proxy; the limit that the owner has not
+personally read every line remains on record in `gold/GOLD.md`.
 
 ### Layer 2: material for cost per outcome
 
-Cost per outcome cannot be computed while the outcome count is not
-measured. The call counts below are kept as the material for it:
-once outcomes are counted, calls per passed output is the total
-calls over all tasks (failures and retries included) divided by the
-number of outputs that pass gold checking.
+For the real-model path the outcome count is now measured, so cost
+per outcome can be computed: the 2026-12-06 run cost an estimated
+$0.020339 in total (12 model calls, all 6 tasks including the ones
+that failed) for 2 passing outputs, which is $0.010169 per outcome.
+The cost is an estimate from API token usage at published
+claude-haiku-4-5 rates (input $1.00/MTok, output $5.00/MTok); the
+per-call usage and prompts are in `results/real_model/`.
+
+For the deterministic comparison, cost per outcome is still not
+computed: those runs make no model calls, and their call counts are
+kept as the material for a calls-per-outcome figure only.
 
 Calls are counted in model-call equivalents: planner, worker
 attempts, and Judge passes for the pipeline; 1 for the baseline.
