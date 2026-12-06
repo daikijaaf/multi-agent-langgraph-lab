@@ -18,7 +18,7 @@ python -m multi_agent_lab evaluate
 | --- | --- | --- |
 | `sample-run-report.md` | Full console output (run log and final report) of the first command above | All three workers succeeded on attempt 1; Judge score 9/9 |
 | `failure_run_log.txt` | Full console output of the second command, with the Critique worker made to fail on every attempt | Critique ran in degraded mode after 2 failures; Judge score 7/9 and the report names what is missing |
-| `comparison.md` | Human readable output of `evaluate`: the pipeline against a single-agent baseline on 6 tasks | Multi-agent mean score 10.0 of 10 at 5.0 call equivalents per task; single agent 8.83 of 10 at 1.0 |
+| `comparison.md` | Human readable output of `evaluate`: the pipeline against a single-agent baseline on 6 tasks | Multi-agent mean score 10.0 of 10 at 5.0 call equivalents per task; single agent 8.83 of 10 at 1.0. A structural comparison of two templates: the single-agent baseline's premise check is a single fixed line in its code, so most of the gap is decided by construction, not measured |
 | `comparison.json` | The same comparison in machine readable form, per task | Same figures as `comparison.md` |
 
 ## Headline results
@@ -28,4 +28,9 @@ python -m multi_agent_lab evaluate
   worker degraded and the Judge recording the degradation (7/9).
 - Comparison (6 tasks, neutral scorer): multi-agent completion 1.0,
   mean score 10.0, total 30 call equivalents; single agent completion
-  1.0, mean score 8.83, total 6 call equivalents.
+  1.0, mean score 8.83, total 6 call equivalents. The numbers
+  reproduce exactly, and the comparison is structural: the
+  single-agent template's premise check is one fixed line in
+  `single_agent.py` and the rubric scores premise checks by count,
+  so the gap reflects how the two templates are built. It is not a
+  measured effect of separating roles.
