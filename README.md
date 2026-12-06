@@ -105,6 +105,21 @@ python3 -m venv .venv
 pipeline and a single-agent baseline (one function doing the whole
 task), and writes `results/comparison.md` and `results/comparison.json`.
 
+## Sample output
+
+Real output from runs on 2026-12-06 is staged in `results/`, so the
+pipeline can be inspected without running anything:
+
+- [results/INDEX.md](results/INDEX.md): what was run, and what each
+  file is.
+- [results/sample-run-report.md](results/sample-run-report.md): the
+  full output of one run (Judge score 9/9).
+- [results/comparison.md](results/comparison.md): the 6-task
+  comparison against the single-agent baseline.
+- [results/failure_run_log.txt](results/failure_run_log.txt): a run
+  with the Critique worker made to fail on every attempt, ending in
+  degraded mode (Judge score 7/9).
+
 ## Comparison results (measured, not illustrative)
 
 Scored by a neutral scorer in `evaluate.py`, separate from the
