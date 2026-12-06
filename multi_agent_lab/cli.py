@@ -5,6 +5,7 @@ Usage:
                                   [--fail-mode once|always]
                                   [--criteria "a,b,c"]
     python -m multi_agent_lab evaluate
+    python -m multi_agent_lab evaluate-real   (opt-in; real model, network)
     python -m multi_agent_lab docs        regenerate docs/generated/ only
 
 --fail-worker NAME            inject a failure into worker NAME on its
@@ -118,6 +119,30 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_evaluate_real(args: argparse.Namespace) -> int:
+    # Opt-in real-model path (M1/M2): makes network calls through the
+    # registered Anthropic connector helper. Never runs by default.
+    from .real_model import run_real_evaluation
+
+    summary = run_real_evaluation()
+    print("=== Real-model gold check (6 tasks) ===")
+    print(
+        f"outcomes passed: {summary['outcomes_passed']}/{summary['tasks_total']} "
+        f"(achievement rate {summary['achievement_rate']})"
+    )
+    print(f"total estimated cost: ${summary['total_estimated_cost_usd']}")
+    print(
+        "cost per outcome: "
+        + (
+            f"${summary['cost_per_outcome_usd']}"
+            if summary["cost_per_outcome_usd"] is not None
+            else "not computable (no output passed)"
+        )
+    )
+    print("\nWrote results/real_model/ (per-task records, summary.json, summary.md)")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="multi_agent_lab")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -131,6 +156,13 @@ def main(argv: list[str] | None = None) -> int:
 
     p_eval = sub.add_parser("evaluate", help="run the 6-task comparison")
     p_eval.set_defaults(func=cmd_evaluate)
+
+    p_eval_real = sub.add_parser(
+        "evaluate-real",
+        help="opt-in: run the 6 tasks through the real-model path and "
+        "check the outputs against the gold (makes network calls)",
+    )
+    p_eval_real.set_defaults(func=cmd_evaluate_real)
 
     p_docs = sub.add_parser("docs", help="regenerate docs/generated/ only")
     p_docs.set_defaults(func=cmd_docs)
