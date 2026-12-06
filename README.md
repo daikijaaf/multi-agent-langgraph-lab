@@ -103,7 +103,9 @@ python3 -m venv .venv
 
 `evaluate` runs 6 public-information research tasks through both the
 pipeline and a single-agent baseline (one function doing the whole
-task), and writes `results/comparison.md` and `results/comparison.json`.
+task; its premise check is a single fixed line, which matters for how
+the comparison should be read, see the comparison section below), and
+writes `results/comparison.md` and `results/comparison.json`.
 
 ## Sample output
 
@@ -115,12 +117,26 @@ pipeline can be inspected without running anything:
 - [results/sample-run-report.md](results/sample-run-report.md): the
   full output of one run (Judge score 9/9).
 - [results/comparison.md](results/comparison.md): the 6-task
-  comparison against the single-agent baseline.
+  comparison against the single-agent baseline. This is a structural
+  comparison of two templates, not a measured effect of role
+  separation; see the comparison section below.
 - [results/failure_run_log.txt](results/failure_run_log.txt): a run
   with the Critique worker made to fail on every attempt, ending in
   degraded mode (Judge score 7/9).
 
-## Comparison results (measured, not illustrative)
+## Comparison results (reproducible; a structural comparison of two templates)
+
+The numbers below reproduce exactly on every run, and they are a
+structural comparison of two templates, not a measurement of the
+effect of role separation. One side is the deliberation pipeline. The
+other side is a single-pass template (`multi_agent_lab/single_agent.py`)
+that does the whole task in one function. That template's premise
+check is a single fixed line of text, written in the code, and the
+rubric awards premise check points by the number of challenges
+produced. Most of the score gap below is therefore decided by how the
+two templates are built, before anything runs. Read the table as
+"what these two constructions score against each other", not as
+evidence that splitting roles improves research quality.
 
 Scored by a neutral scorer in `evaluate.py`, separate from the
 pipeline's own Judge, on a 10-point rubric covering completeness,
@@ -138,10 +154,13 @@ Honest reading of these numbers:
 - Both modes completed every task. On completion, the pipeline bought
   nothing.
 - The pipeline's score advantage comes almost entirely from one rubric
-  area: premise check depth. The single agent writes one generic
-  premise note and scores 1 of 2 premise points; the Critique worker
-  writes several specific challenges. On one task the single agent
-  also missed a criterion.
+  area: premise check depth. The single-pass template's premise check
+  is one fixed line in `single_agent.py`, so it scores 1 of 2 premise
+  points by construction; the Critique worker writes several specific
+  challenges and scores 2. Five of the six per-task gaps are exactly
+  this one point. On the remaining task the single-pass template also
+  missed a criterion, because it retrieves 3 passages where the
+  pipeline's Analysis worker retrieves 4.
 - The pipeline costs 5 times the calls for that advantage (30 against
   6). On tasks this simple, that trade is difficult to justify on
   score alone. What the score does not capture is the recovery
