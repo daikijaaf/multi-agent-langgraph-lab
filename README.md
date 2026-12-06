@@ -174,6 +174,36 @@ Honest reading of these numbers:
   near the ceiling. These numbers say little about performance on
   real research tasks with an open corpus.
 
+## Documentation (auto-generated)
+
+This project generates its own documentation set from its actual code
+and results. It is not a standalone hand-written set. The set is
+regenerated automatically on every `evaluate` run, and on demand with:
+
+```
+.venv/bin/python -m multi_agent_lab docs
+# or, with no dependencies installed at all (stdlib only):
+python3 generate_docs.py
+```
+
+Generated files, in `docs/generated/` (do not edit them by hand):
+
+- `BRD.md`: business objectives (BO-1 to BO-5) and scope.
+- `PRD.md`: functional requirements (FR-01 to FR-12), non-functional
+  requirements, and both rubrics.
+- `SDD.md`: modules mapped to real files, graph topology, state,
+  recovery policy, and design decisions.
+- `TSD.md`: the test specification, mapped to the real tests in
+  `tests/test_smoke.py`, with its gaps stated.
+- `TRACEABILITY.md`: the BO -> FR -> module -> test matrix, with
+  honest gaps (checkpoint resume, the evaluation harness itself, and
+  this documentation set have no dedicated unit test).
+
+`generate_docs.py` reads the code as text and AST and takes measured
+numbers only from `results/comparison.json`. If documentation
+generation fails during `evaluate`, evaluate prints a warning and
+still completes normally.
+
 ## Making a worker an LLM worker
 
 Each worker body is a single function in `multi_agent_lab/workers.py`
